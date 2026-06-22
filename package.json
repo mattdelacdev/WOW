@@ -11,6 +11,7 @@
     "url"   : "https://www.delac.io/"
   },
   "main": "./dist/wow.js",
+  "types": "./dist/wow.d.ts",
   "repository" : {
     "type" : "git",
     "url"  : "git://github.com/matthieua/WOW.git"

@@ -139,8 +139,9 @@
 
   })());
 
-  getComputedStyle = this.getComputedStyle || function(el, pseudo) {
-    this.getPropertyValue = function(prop) {
+  getComputedStyle = (typeof window !== "undefined" && window.getComputedStyle) || function(el, pseudo) {
+    var obj = {};
+    obj.getPropertyValue = function(prop) {
       var ref;
       if (prop === 'float') {
         prop = 'styleFloat';
@@ -152,7 +153,7 @@
       }
       return ((ref = el.currentStyle) != null ? ref[prop] : void 0) || null;
     };
-    return this;
+    return obj;
   };
 
   getComputedStyleRX = /(\-([a-z]){1})/g;
@@ -308,7 +309,7 @@
 
     WOW.prototype.show = function(box) {
       this.applyStyle(box);
-      box.className = box.className + " " + this.config.animateClass;
+      box.classList.add(this.config.animateClass);
       if (this.config.callback != null) {
         this.config.callback(box);
       }
@@ -359,7 +360,7 @@
       var target;
       if (event.type.toLowerCase().indexOf('animationend') >= 0) {
         target = event.target || event.srcElement;
-        return target.className = target.className.replace(this.config.animateClass, '').trim();
+        return target.classList.remove(this.config.animateClass);
       }
     };
 
@@ -414,22 +415,18 @@
     WOW.prototype.vendorCSS = function(elem, property) {
       var j, len, ref, result, style, vendor;
       style = getComputedStyle(elem);
-      result = style.getPropertyCSSValue(property);
+      result = style.getPropertyValue(property);
       ref = this.vendors;
       for (j = 0, len = ref.length; j < len; j++) {
         vendor = ref[j];
-        result = result || style.getPropertyCSSValue("-" + vendor + "-" + property);
+        result = result || style.getPropertyValue("-" + vendor + "-" + property);
       }
       return result;
     };
 
     WOW.prototype.animationName = function(box) {
-      var animationName, error;
-      try {
-        animationName = this.vendorCSS(box, 'animation-name').cssText;
-      } catch (error) {
-        animationName = getComputedStyle(box).getPropertyValue('animation-name');
-      }
+      var animationName;
+      animationName = this.vendorCSS(box, 'animation-name');
       if (animationName === 'none') {
         return '';
       } else {
